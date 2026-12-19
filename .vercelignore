@@ -1,0 +1,10 @@
+.taste-skill
+.work
+.env*
+supabase
+tests
+README.md
+INFORME.md
+node_modules
+dist
+.git

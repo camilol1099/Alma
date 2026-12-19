@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.taste-skill/
+.work/
+.vercel/
+.env*
+*.log
+
+.vercel
+.env*
