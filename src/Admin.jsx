@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { endpoint, publicKey, shopHost } from '../lib/config'
 import { price, categories, filterItems, productUrl } from '../lib/shop'
+import { compress, extension } from '../lib/foto'
 import { Brand, Modal } from './ui'
 import './admin.css'
 
@@ -157,19 +158,13 @@ function Security({ close }) {
   )
 }
 async function prepare(file) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 16 * 1024 * 1024)
-    throw Error('Usa JPG, PNG o WebP de hasta 16 MB.')
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 40 * 1024 * 1024)
+    throw Error('Usa JPG, PNG o WebP de hasta 40 MB.')
   const bitmap = await createImageBitmap(file).catch(() => null)
   if (!bitmap) throw Error('No se pudo abrir la imagen. Prueba otra foto.')
-  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  const blob = await compress(bitmap)
   bitmap.close()
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.87))
-  if (!blob || blob.size > 3145728)
-    throw Error('La foto es demasiado grande. Prueba una de menor resolución.')
+  if (!blob) throw Error('No se pudo preparar la imagen. Prueba otra foto.')
   return blob
 }
 function Edit({ original, done }) {
@@ -202,7 +197,7 @@ function Edit({ original, done }) {
       for (const file of files) {
         const blob = await prepare(file)
         const src = URL.createObjectURL(blob)
-        pending.current.set(src, { blob, path: crypto.randomUUID() + '.webp' })
+        pending.current.set(src, { blob, path: crypto.randomUUID() + extension(blob) })
         sources.push(src)
       }
       setField('fotos', [...p.fotos, ...sources])
