@@ -25,7 +25,19 @@ Se usaron Node 24, Vite y React. Ejecuta `npm ci`, `npm run dev` y abre la ruta 
 
 La migración `supabase/001_alma.sql` ya está aplicada. La tabla `alma_productos` exige políticas RLS. La lectura pública solo muestra filas publicadas y la escritura requiere el UID de la dueña. Para cambiar de cuenta hay que actualizar las políticas, el UID y el identificador del panel. No guardes claves privadas en el código. El valor de `publicKey` de `lib/config.js` es la clave publicable.
 
-## Comprobación diaria
+## Comprobaciones del catálogo
+
+### GitHub Actions
+
+El workflow [Latido de Supabase](.github/workflows/latido.yml) programa tres lecturas diarias a las 02:17, 10:17 y 18:17 UTC. Cada ejecución consulta directamente a Supabase con `GET /rest/v1/alma_productos?select=id&limit=1`. La política de lectura pública limita el resultado a productos publicados. Una lista vacía también es válida. El workflow no imprime la respuesta.
+
+1. En **Settings → Secrets and variables → Actions**, crea los secretos de repositorio `SUPABASE_URL` (URL HTTPS del proyecto en `supabase.co`) y `SUPABASE_PUBLISHABLE_KEY` (clave publicable del mismo proyecto). No uses una clave de servidor ni `service_role`.
+2. Incorpora el workflow a la rama predeterminada y comprueba que GitHub Actions esté habilitado.
+3. En **Actions → Latido de Supabase → Run workflow**, ejecuta una prueba manual. Esta prueba añade una lectura. Busca el mensaje «Lectura del catálogo correcta.» y comprueba después que aparezcan ejecuciones programadas.
+
+Si el cron de Vercel también está activo, habrá cuatro lecturas programadas al día entre ambos servicios. Una lectura correcta no garantiza que Supabase la cuente como actividad ni que evite una pausa.
+
+### Vercel Cron
 
 Vercel Cron ejecuta `/api/latido` cada día a las 14:15 UTC, equivalentes a las 9:15 a. m. en Colombia. La ejecución puede desplazarse dentro de la hora según el plan. Consulta como máximo un identificador de producto y devuelve 503 si la base de datos no responde. La variable secreta `CRON_SECRET` debe existir en producción. Para rotarla, configura un nuevo valor aleatorio en Vercel y publica de nuevo. Revisa las ejecuciones en Cron Jobs y los registros del proyecto. La comprobación reduce el riesgo de inactividad y no garantiza que el plan gratuito nunca se pause.
 

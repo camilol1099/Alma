@@ -1,0 +1,48 @@
+name: Latido de Supabase
+
+on:
+  schedule:
+    - cron: '17 2,10,18 * * *' # UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  comprobar-catalogo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Consultar un ID público del catálogo
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key } = process.env
+          if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) || !key?.startsWith('sb_publishable_')) {
+            console.error('Revisa la URL del proyecto y la clave publicable en los secretos de Actions.')
+            process.exit(1)
+          }
+
+          try {
+            const endpoint = new URL('/rest/v1/alma_productos?select=id&limit=1', url)
+            const response = await fetch(endpoint, {
+              method: 'GET',
+              headers: { apikey: key },
+              cache: 'no-store',
+              redirect: 'error',
+              signal: AbortSignal.timeout(10000),
+            })
+            if (!response.ok) {
+              console.error(`Supabase respondió con HTTP ${response.status}.`)
+              process.exit(1)
+            }
+            const rows = await response.json()
+            if (!Array.isArray(rows) || rows.length > 1) throw new Error()
+            console.log('Lectura del catálogo correcta.')
+          } catch {
+            console.error('No se obtuvo una respuesta válida del catálogo.')
+            process.exit(1)
+          }
+          NODE
