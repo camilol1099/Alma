@@ -35,10 +35,10 @@ El workflow [Latido de Supabase](.github/workflows/latido.yml) programa tres lec
 2. Incorpora el workflow a la rama predeterminada y comprueba que GitHub Actions esté habilitado.
 3. En **Actions → Latido de Supabase → Run workflow**, ejecuta una prueba manual. Esta prueba añade una lectura. Busca el mensaje «Lectura del catálogo correcta.» y comprueba después que aparezcan ejecuciones programadas.
 
-Si el cron de Vercel también está activo, habrá cuatro lecturas programadas al día entre ambos servicios. Una lectura correcta no garantiza que Supabase la cuente como actividad ni que evite una pausa.
+Si el cron de Vercel también está activo, habrá seis lecturas programadas al día entre ambos servicios. Una lectura correcta no garantiza que Supabase la cuente como actividad ni que evite una pausa.
 
 ### Vercel Cron
 
-Vercel Cron ejecuta `/api/latido` cada día a las 14:15 UTC, equivalentes a las 9:15 a. m. en Colombia. La ejecución puede desplazarse dentro de la hora según el plan. Consulta como máximo un identificador de producto y devuelve 503 si la base de datos no responde. La variable secreta `CRON_SECRET` debe existir en producción. Para rotarla, configura un nuevo valor aleatorio en Vercel y publica de nuevo. Revisa las ejecuciones en Cron Jobs y los registros del proyecto. La comprobación reduce el riesgo de inactividad y no garantiza que el plan gratuito nunca se pause.
+Vercel Cron ejecuta `/api/latido` tres veces al día, a las 06:15, 14:15 y 22:15 UTC, equivalentes a la 1:15 a. m., 9:15 a. m. y 5:15 p. m. en Colombia. El plan Hobby permite una ejecución diaria por tarea, por eso hay tres tareas. La ejecución puede desplazarse dentro de la hora según el plan. Consulta como máximo un identificador de producto y devuelve 503 si la base de datos no responde. La variable secreta `CRON_SECRET` debe existir en producción. Para rotarla, configura un nuevo valor aleatorio en Vercel y publica de nuevo. Revisa las ejecuciones en Cron Jobs y los registros del proyecto. La comprobación reduce el riesgo de inactividad y no garantiza que el plan gratuito nunca se pause.
 
 Consulta la [política de inactividad de Supabase](https://supabase.com/docs/guides/platform/going-into-prod) y la [gestión de tareas de Vercel](https://vercel.com/docs/cron-jobs/manage-cron-jobs).

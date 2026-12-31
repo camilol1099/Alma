@@ -3,7 +3,15 @@
   "crons": [
     {
       "path": "/api/latido",
+      "schedule": "15 6 * * *"
+    },
+    {
+      "path": "/api/latido",
       "schedule": "15 14 * * *"
+    },
+    {
+      "path": "/api/latido",
+      "schedule": "15 22 * * *"
     }
   ],
   "redirects": [
